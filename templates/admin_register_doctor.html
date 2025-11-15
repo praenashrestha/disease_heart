@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Doctor - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+    <!-- Auth Guard Script (Same as dashboard) -->
+    <script id="auth-guard-script">
+        (async () => {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const res = await fetch('/profile', { headers: { 'Authorization': `Bearer ${token}` } });
+                if (!res.ok) throw new Error('Token invalid');
+                const user = await res.json();
+                if (user.role !== 'admin') { window.location.href = '/'; return; }
+                document.getElementById('auth-link').innerHTML = '👤 My Profile';
+                document.getElementById('auth-link').href = '/profile.html';
+                document.getElementById('predict-link').style.display = 'inline';
+            } catch (e) {
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="admin-content-container">
+        <h1>Register New Doctor</h1>
+        <p><a href="/admin_dashboard.html">&larr; Back to Dashboard</a></p>
+        
+        <div id="doc-reg-message" class="form-message" style="margin-top: 1rem;"></div>
+        <form id="doctor-register-form" style="margin-top: 1rem;">
+            <div class="form-group">
+                <label for="doc-full_name">Full Name</label>
+                <input type="text" id="doc-full_name" required>
+            </div>
+            <div class="form-group">
+                <label for="doc-dob">Date of Birth</label>
+                <input type="date" id="doc-dob" required>
+            </div>
+            <div class="form-group">
+                <label for="doc-sex">Sex</label>
+                <select id="doc-sex" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="doc-address">Address</label>
+                <input type="text" id="doc-address" required>
+            </div>
+            <div class="form-group">
+                <label for="doc-email">Email</label>
+                <input type="email" id="doc-email" required>
+            </div>
+            <div class="form-group">
+                <label for="doc-specialization">Specialization</label>
+                <input type="text" id="doc-specialization" placeholder="e.g., Cardiology" required>
+            </div>
+            <div class="form-group">
+                <label for="doc-hospital_name">Hospital Name</label>
+                <input type="text" id="doc-hospital_name">
+            </div>
+            <div class="form-group">
+                <label for="doc-contact_info">Contact Info</label>
+                <input type="text" id="doc-contact_info" placeholder="e.g., 98xxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label for="doc-consultation_fee">Consultation Fee</label>
+                <input type="number" id="doc-consultation_fee">
+            </div>
+            <!-- For simplicity, location is set to 0,0 -->
+            <input type="hidden" id="doc-latitude" value="0">
+            <input type="hidden" id="doc-longitude" value="0">
+            <button type="submit" class="btn btn-primary">Register Doctor</button>
+        </form>
+    </div>
+
+    <script>
+        // --- Doctor Registration Form Script ---
+        document.getElementById('doctor-register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageDiv = document.getElementById('doc-reg-message');
+            const token = localStorage.getItem('access_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+            
+            const payload = {
+                full_name: document.getElementById('doc-full_name').value,
+                dob: document.getElementById('doc-dob').value,
+                sex: document.getElementById('doc-sex').value,
+                address: document.getElementById('doc-address').value,
+                email: document.getElementById('doc-email').value,
+                specialization: document.getElementById('doc-specialization').value,
+                hospital_name: document.getElementById('doc-hospital_name').value,
+                contact_info: document.getElementById('doc-contact_info').value,
+                consultation_fee: parseFloat(document.getElementById('doc-consultation_fee').value) || 0,
+                latitude: parseFloat(document.getElementById('doc-latitude').value),
+                longitude: parseFloat(document.getElementById('doc-longitude').value)
+            };
+
+            try {
+                const res = await fetch('/admin/register_doctor', { method: 'POST', headers, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                messageDiv.textContent = data.message;
+                messageDiv.className = 'form-message success';
+                e.target.reset(); // Clear form
+            } catch (error) {
+                messageDiv.textContent = error.message;
+                messageDiv.className = 'form-message error';
+            }
+        });
+    </script>
+</body>
+</html>

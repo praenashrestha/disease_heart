@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Prediction - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="form-page-container">
+        <div class="form-container" style="max-width: 800px;">
+            <h2>Heart Prediction Form</h2>
+            <p style="text-align: center; margin-bottom: 2rem;">Enter your values to get a prediction. All fields are required.</p>
+            
+            <form id="predict-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sex">Sex</label>
+                        <select id="sex" required>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cp">Chest Pain Type (CP)</label>
+                        <select id="cp" required>
+                            <option value="0">0: Typical Chest Pain</option>
+                            <option value="1">1: Unusual Chest Pain</option>
+                            <option value="2">2: Chest Pain Not Related to Heart</option>
+                            <option value="3">3: No Chest Pain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trestbps">Resting Blood Pressure (trestbps)</label>
+                        <input type="number" id="trestbps" placeholder="e.g., 120" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="chol">Serum Cholestoral (chol)</label>
+                        <input type="number" id="chol" placeholder="e.g., 200" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fbs">Fasting Blood Sugar > 120 mg/dl (fbs)</label>
+                        <select id="fbs" required>
+                            <option value="1">True</option>
+                            <option value="0">False</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="restecg">Resting ECG (restecg)</label>
+                        <select id="restecg" required>
+                            <option value="0">0: Normal</option>
+                            <option value="1">1: Minor Heart Signal Change</option>
+                            <option value="2">2: Thick Heart Muscle</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="thalach">Max Heart Rate (thalach)</label>
+                        <input type="number" id="thalach" placeholder="e.g., 150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exang">Exercise Induced Angina (exang)</label>
+                        <select id="exang" required>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="oldpeak">ST Depression (oldpeak)</label>
+                        <input type="number" step="0.1" id="oldpeak" placeholder="e.g., 1.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="slope">Type of Heartbeat Slope</label>
+                        <select id="slope" required>
+                            <option value="0">0: Rising (Upsloping)</option>
+                            <option value="1">1: Flat</option>
+                            <option value="2">2: FallingDownsloping</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ca">Vessels Colored (ca)</label>
+                        <input type="number" id="ca" min="0" max="4" placeholder="0-4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="thal">Thalassemia (thal)</label>
+                        <select id="thal" required>
+                            <option value="1">1: Normal</option>
+                            <option value="2">2: Fixed Defect</option>
+                            <option value="3">3: Reversible Defect</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Get Prediction</button>
+            </form>
+
+            <div id="results-container" class="profile-section" style="display: none; margin-top: 2rem;">
+                <h3>Prediction Result</h3>
+                <div id="result-summary"></div>
+                <div id="doctor-suggestions"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('access_token');
+        const authLink = document.getElementById('auth-link');
+        const predictLink = document.getElementById('predict-link'); // <-- Get new link
+
+        if (token) {
+            // User is logged in
+            authLink.innerHTML = '👤 My Profile';
+            authLink.href = '/profile.html';
+            predictLink.style.display = 'inline'; // <-- Show the predict link
+        } else {
+            // User is not logged in
+            authLink.innerHTML = 'LOGIN / REGISTER';
+            authLink.href = '/login.html'; 
+            predictLink.style.display = 'none'; // <-- Keep it hidden
+        }
+    });
+    </script>
+
+    <script>
+        document.getElementById('predict-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                alert('You must be logged in to get a prediction.');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // --- 1. Collect Form Data ---
+            const payload = {
+                age: parseInt(document.getElementById('age').value),
+                sex: parseInt(document.getElementById('sex').value),
+                cp: parseInt(document.getElementById('cp').value),
+                trestbps: parseInt(document.getElementById('trestbps').value),
+                chol: parseInt(document.getElementById('chol').value),
+                fbs: parseInt(document.getElementById('fbs').value),
+                restecg: parseInt(document.getElementById('restecg').value),
+                thalach: parseInt(document.getElementById('thalach').value),
+                exang: parseInt(document.getElementById('exang').value),
+                oldpeak: parseFloat(document.getElementById('oldpeak').value),
+                slope: parseInt(document.getElementById('slope').value),
+                ca: parseInt(document.getElementById('ca').value),
+                thal: parseInt(document.getElementById('thal').value)
+            };
+
+            const resultsContainer = document.getElementById('results-container');
+            const summaryEl = document.getElementById('result-summary');
+            const doctorsEl = document.getElementById('doctor-suggestions');
+
+            // Show loading state (optional)
+            resultsContainer.style.display = 'block';
+            summaryEl.innerHTML = '<p>Getting your prediction...</p>';
+            doctorsEl.innerHTML = '';
+
+            try {
+                // --- 2. Fetch Prediction ---
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Prediction failed');
+                }
+
+                // --- 3. Display Results ---
+                const probability = (data.probability_heart_disease * 100).toFixed(1);
+                
+                if (data.prediction === 1) {
+                    summaryEl.innerHTML = `
+                        <p><strong>Prediction:</strong> <span class="pred-1">High Risk</span></p>
+                        <p><strong>Confidence:</strong> ${probability}%</p>
+                        <p><strong>Model:</strong> ${data.model_in_use} (Accuracy: ${data.model_accuracy}%)</p>
+                    `;
+                } else {
+                    summaryEl.innerHTML = `
+                        <p><strong>Prediction:</strong> <span class="pred-0">Low Risk</span></p>
+                        <p><strong>Confidence:</strong> ${(100 - probability).toFixed(1)}%</p>
+                        <p><strong>Model:</strong> ${data.model_in_use} (Accuracy: ${data.model_accuracy}%)</p>
+                    `;
+                }
+
+                // --- 4. Display Doctors (if any) ---
+                if (data.suggested_doctors && data.suggested_doctors.length > 0) {
+                    doctorsEl.innerHTML = '<h4>Suggested Nearby Doctors:</h4>';
+                    data.suggested_doctors.forEach(doc => {
+                        doctorsEl.innerHTML += `
+                            <div class="history-card">
+                                <p><strong>${doc.full_name} (${doc.specialization})</strong></p>
+                                <p>${doc.hospital_name} (${doc.distance_km} km away)</p>
+                                <p>Contact: ${doc.contact_info}</p>
+                            </div>
+                        `;
+                    });
+                } else {
+                    doctorsEl.innerHTML = '<p>You have a low risk. No doctors suggested.</p>';
+                }
+
+            } catch (error) {
+                summaryEl.innerHTML = `<p class="form-message error" style="display:block;">Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+
+</body>
+</html>

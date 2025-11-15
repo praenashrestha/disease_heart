@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+    <!-- Auth Guard Script: Protects the page and sets navbar -->
+    <script id="auth-guard-script">
+        (async () => {
+            const token = localStorage.getItem('access_token');
+            const authLink = document.getElementById('auth-link'); // Will be set later
+            const predictLink = document.getElementById('predict-link'); // Will be set later
+
+            if (!token) {
+                window.location.href = '/login.html'; // No token, redirect to login
+                return;
+            }
+
+            try {
+                const res = await fetch('/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Token invalid');
+                
+                const user = await res.json();
+                
+                if (user.role !== 'admin') {
+                    alert('You do not have permission to view this page.');
+                    window.location.href = '/'; // Not an admin, redirect to home
+                    return;
+                }
+
+                // --- If all checks pass, set up the navbar ---
+                const authLinkEl = document.getElementById('auth-link');
+                const predictLinkEl = document.getElementById('predict-link');
+                
+                authLinkEl.innerHTML = '👤 My Profile';
+                authLinkEl.href = '/profile.html';
+                predictLinkEl.style.display = 'inline';
+
+            } catch (e) {
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html'; // Token expired or bad, redirect to login
+            }
+        })();
+    </script>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="dashboard-container">
+        <h1 style="text-align: center; margin-bottom: 2rem;">Admin Dashboard</h1>
+        <div class="dashboard-menu">
+            
+            <a href="/admin_manage_users.html" class="menu-button">
+                <h2>Manage Users</h2>
+                <p>View all registered users in the database.</p>
+            </a>
+
+            <a href="/admin_register_admin.html" class="menu-button">
+                <h2>Register Admin</h2>
+                <p>Create a new administrator account.</p>
+            </a>
+
+            <a href="/admin_manage_doctors.html" class="menu-button">
+                <h2>Manage Doctors</h2>
+                <p>View all registered doctors in the database.</p>
+            </a>
+
+            <a href="/admin_register_doctor.html" class="menu-button">
+                <h2>Register Doctor</h2>
+                <p>Add a new doctor to the directory.</p>
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>

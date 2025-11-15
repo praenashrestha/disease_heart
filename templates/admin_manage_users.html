@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+    <!-- Auth Guard Script (Same as dashboard) -->
+    <script id="auth-guard-script">
+        (async () => {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const res = await fetch('/profile', { headers: { 'Authorization': `Bearer ${token}` } });
+                if (!res.ok) throw new Error('Token invalid');
+                const user = await res.json();
+                if (user.role !== 'admin') { window.location.href = '/'; return; }
+                document.getElementById('auth-link').innerHTML = '👤 My Profile';
+                document.getElementById('auth-link').href = '/profile.html';
+                document.getElementById('predict-link').style.display = 'inline';
+            } catch (e) {
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <img src="https://www.flaticon.com/svg/vfont/svg/3015/3015494.svg" alt="Heart Icon"> 
+            HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="admin-content-container">
+        <h1>Manage Users</h1>
+        <p><a href="/admin_dashboard.html">&larr; Back to Dashboard</a></p>
+
+        <button id="load-users-btn" class="btn btn-primary" style="width: auto; margin-top: 1rem;">Load All Users</button>
+        <div class="table-wrapper" style="margin-top: 1rem;">
+            <table class="data-table" id="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body">
+                    <!-- User data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- Load Users Button Script ---
+        document.getElementById('load-users-btn').addEventListener('click', async () => {
+            const token = localStorage.getItem('access_token');
+            try {
+                const res = await fetch('/admin/all_users', { 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                if (!res.ok) throw new Error('Could not fetch users');
+                const users = await res.json();
+                
+                const tableBody = document.getElementById('users-table-body');
+                tableBody.innerHTML = ''; // Clear existing
+                users.forEach(user => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${user.id}</td>
+                            <td>${user.full_name}</td>
+                            <td>${user.email}</td>
+                            <td>${user.role}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    </script>
+</body>
+</html>

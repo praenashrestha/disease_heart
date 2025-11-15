@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li>
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="form-page-container">
+        <div class="profile-container">
+            <h2>My Profile</h2>
+            
+            <div id="profile-data" class="profile-section">
+                <p>Loading profile...</p>
+            </div>
+            
+            <div id="history-data" class="profile-section">
+                <h3>Prediction History</h3>
+                <div id="history-list">
+                    <p>Loading history...</p>
+                </div>
+            </div>
+
+            <button id="logout-btn" class="btn btn-primary">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('access_token');
+            const authLink = document.getElementById('auth-link');
+            if (token) {
+                // User is logged in: change link to profile icon
+                authLink.innerHTML = '👤 My Profile'; // You can use an <img> tag for a real icon
+                authLink.href = '/profile.html';
+            } else {
+                // User is not logged in
+                authLink.innerHTML = 'LOGIN / REGISTER';
+                authLink.href = '/login.html';
+            }
+        });
+    </script>
+
+    <script>
+        (async () => {
+            const token = localStorage.getItem('access_token');
+            const profileDataEl = document.getElementById('profile-data');
+            const historyListEl = document.getElementById('history-list');
+
+            // If no token, redirect to login
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const headers = { 'Authorization': `Bearer ${token}` };
+
+            try {
+                // --- 1. Fetch Profile Data ---
+                const profileRes = await fetch('/profile', { headers });
+                if (!profileRes.ok) throw new Error('Could not fetch profile');
+                const profile = await profileRes.json();
+
+                // Populate profile data
+                profileDataEl.innerHTML = `
+                    <p><strong>Name:</strong> ${profile.full_name}</p>
+                    <p><strong>Email:</strong> ${profile.email}</p>
+                    <p><strong>Date of Birth:</strong> ${profile.dob}</p>
+                    <p><strong>Sex:</strong> ${profile.sex}</p>
+                `;
+
+                // --- 2. Fetch History Data ---
+                const historyRes = await fetch('/history', { headers });
+                
+                if (historyRes.status === 404) {
+                    historyListEl.innerHTML = '<p>No prediction history found.</p>';
+                } else if (!historyRes.ok) {
+                    throw new Error('Could not fetch history');
+                } else {
+                    const history = await historyRes.json();
+                    
+                    // Build HTML for history list
+                    historyListEl.innerHTML = history.map(record => `
+                        <div class="history-card">
+                            <p><strong>Date:</strong> ${new Date(record.timestamp).toLocaleString()}</p>
+                            <p>
+                                <strong>Prediction:</strong> 
+                                <span class="pred-${record.prediction}">
+                                    ${record.prediction === 1 ? 'High Risk' : 'Low Risk'}
+                                </span>
+                            </p>
+                            <p><strong>Probability:</strong> ${(record.probability_heart_disease * 100).toFixed(1)}%</p>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                // If token is invalid, log out
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html';
+            }
+
+            // --- 3. Logout Button ---
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('access_token');
+                alert('You have been logged out.');
+                window.location.href = '/';
+            });
+        })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('access_token');
+        const authLink = document.getElementById('auth-link');
+        const predictLink = document.getElementById('predict-link'); // <-- Get new link
+
+        if (token) {
+            // User is logged in
+            authLink.innerHTML = '👤 My Profile';
+            authLink.href = '/profile.html';
+            predictLink.style.display = 'inline'; // <-- Show the predict link
+        } else {
+            // User is not logged in
+            authLink.innerHTML = 'LOGIN / REGISTER';
+            authLink.href = '/login.html'; 
+            predictLink.style.display = 'none'; // <-- Keep it hidden
+        }
+    });
+    </script>
+
+</body>
+</html>

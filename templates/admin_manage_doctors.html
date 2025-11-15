@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+    <!-- Auth Guard Script (Same as dashboard) -->
+    <script id="auth-guard-script">
+        (async () => {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const res = await fetch('/profile', { headers: { 'Authorization': `Bearer ${token}` } });
+                if (!res.ok) throw new Error('Token invalid');
+                const user = await res.json();
+                if (user.role !== 'admin') { window.location.href = '/'; return; }
+                document.getElementById('auth-link').innerHTML = '👤 My Profile';
+                document.getElementById('auth-link').href = '/profile.html';
+                document.getElementById('predict-link').style.display = 'inline';
+            } catch (e) {
+                localStorage.removeItem('access_token');
+                window.location.href = '/login.html';
+            }
+        })();
+    </script>
+
+    <nav class="navbar">
+        <a href="/" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="/login.html" class="auth-button" id="auth-link">LOGIN / REGISTER</a>
+    </nav>
+
+    <div class="admin-content-container">
+        <h1>Manage Doctors</h1>
+        <p><a href="/admin_dashboard.html">&larr; Back to Dashboard</a></p>
+
+        <button id="load-doctors-btn" class="btn btn-primary" style="width: auto; margin-top: 1rem;">Load All Doctors</button>
+        <div class="table-wrapper" style="margin-top: 1rem;">
+            <table class="data-table" id="doctors-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Hospital</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody id="doctors-table-body">
+                    <!-- Doctor data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- Load Doctors Button Script ---
+        document.getElementById('load-doctors-btn').addEventListener('click', async () => {
+            const token = localStorage.getItem('access_token');
+            try {
+                // We use the public /doctors endpoint
+                const res = await fetch('/doctors', { 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                }); 
+                if (res.status === 404) {
+                    alert("No doctors found in the database.");
+                    return;
+                }
+                if (!res.ok) throw new Error('Could not fetch doctors');
+                const doctors = await res.json();
+                
+                const tableBody = document.getElementById('doctors-table-body');
+                tableBody.innerHTML = ''; // Clear existing
+                doctors.forEach(doc => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${doc.full_name}</td>
+                            <td>${doc.specialization}</td>
+                            <td>${doc.hospital_name}</td>
+                            <td>${doc.email}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    </script>
+</body>
+</html>

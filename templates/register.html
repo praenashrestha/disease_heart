@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - HeartCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            ❤️HEARTCARE
+        </a>
+        <ul class="nav-links">
+            <li><a href="/">HOME</a></li>
+            <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li>
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">CONTACT US</a></li>
+        </ul>
+        <a href="login.html" class="auth-button" id="auth-link">LOGIN</a>
+    </nav>
+
+    <div class="form-page-container">
+        <div class="form-container">
+            <h2>User Registration</h2>
+            <div id="message" class="form-message"></div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="dob">Date of Birth</label>
+                    <input type="date" id="dob" name="dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="sex">Sex</label>
+                    <select id="sex" name="sex" required>
+                        <option value="" disabled selected>Select your sex</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Location</label>
+                    <p id="location-status" style="font-size: 0.9rem; color: #555;">Please provide your location for doctor suggestions.</p>
+                    <button type="button" id="location-btn" class="btn btn-location">Get My Location</button>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="passwordConfirm">Confirm Password</label>
+                    <input type="password" id="passwordConfirm" name="passwordConfirm" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+            <p class="form-link">
+                Already have an account? <a href="login.html">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const messageDiv = document.getElementById('message');
+        const locationBtn = document.getElementById('location-btn');
+        const locationStatus = document.getElementById('location-status');
+        const latInput = document.getElementById('latitude');
+        const lonInput = document.getElementById('longitude');
+
+        // --- Geolocation Logic ---
+        locationBtn.addEventListener('click', () => {
+            if ("geolocation" in navigator) {
+                locationStatus.textContent = "Getting location...";
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        latInput.value = lat;
+                        lonInput.value = lon;
+                        
+                        locationStatus.textContent = `Location captured (Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)})`;
+                        locationStatus.style.color = "green";
+                    },
+                    (error) => {
+                        locationStatus.textContent = "Unable to get location. Please allow permission.";
+                        locationStatus.style.color = "red";
+                    }
+                );
+            } else {
+                locationStatus.textContent = "Geolocation is not supported by your browser.";
+                locationStatus.style.color = "red";
+            }
+        });
+
+        // --- Form Submit Logic ---
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Get all form data
+            const form = e.target;
+            const data = new FormData(form);
+            const payload = Object.fromEntries(data.entries());
+
+            // --- Validations ---
+            if (payload.password !== payload.passwordConfirm) {
+                messageDiv.textContent = "Passwords do not match!";
+                messageDiv.className = 'form-message error';
+                return;
+            }
+
+            if (!payload.latitude || !payload.longitude) {
+                messageDiv.textContent = "Please provide your location.";
+                messageDiv.className = 'form-message error';
+                return;
+            }
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Registration failed');
+                }
+
+                // --- SUCCESS ---
+                messageDiv.textContent = 'Registration successful! Please login.';
+                messageDiv.className = 'form-message success';
+
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (error) {
+                messageDiv.textContent = error.message;
+                messageDiv.className = 'form-message error';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('access_token');
+        const authLink = document.getElementById('auth-link');
+        if (token) {
+            // User is logged in: change link to profile icon
+            authLink.innerHTML = '👤 My Profile'; // You can use an <img> tag for a real icon
+            authLink.href = '/profile.html';
+        } else {
+            // User is not logged in
+            authLink.innerHTML = 'LOGIN / REGISTER';
+            // Make sure the link points to the login page
+            authLink.href = '/login.html'; 
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('access_token');
+        const authLink = document.getElementById('auth-link');
+        const predictLink = document.getElementById('predict-link'); // <-- Get new link
+
+        if (token) {
+            // User is logged in
+            authLink.innerHTML = '👤 My Profile';
+            authLink.href = '/profile.html';
+            predictLink.style.display = 'inline'; // <-- Show the predict link
+        } else {
+            // User is not logged in
+            authLink.innerHTML = 'LOGIN / REGISTER';
+            authLink.href = '/login.html'; 
+            predictLink.style.display = 'none'; // <-- Keep it hidden
+        }
+    });
+    </script>
+
+</body>
+</html>
