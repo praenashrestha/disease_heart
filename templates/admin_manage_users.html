@@ -32,12 +32,12 @@
 
     <nav class="navbar">
         <a href="/" class="logo">
-            <img src="https://www.flaticon.com/svg/vfont/svg/3015/3015494.svg" alt="Heart Icon"> 
-            HEARTCARE
+            ❤️HEARTCARE
         </a>
         <ul class="nav-links">
             <li><a href="/">HOME</a></li>
             <li><a href="/predict.html" id="predict-link" style="display: none;">PREDICT</a></li> 
+            <li id="admin-dashboard-link" style="display: none;"><a href="/admin_dashboard.html">DASHBOARD</a></li>
             <li><a href="#">ABOUT</a></li>
             <li><a href="#">CONTACT US</a></li>
         </ul>
@@ -94,5 +94,6 @@
             }
         });
     </script>
+    <script src="{{ url_for('static', filename='js/navbar_auth.js') }}"></script>
 </body>
 </html>

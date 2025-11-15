@@ -21,7 +21,7 @@ body {
     background-color: var(--light-gray);
 }
 
-/* --- Navbar (Same as index.html) --- */
+/* --- Navbar --- */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -31,6 +31,9 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     width: 100%;
     z-index: 1000;
+    position: fixed; /* Added position fixed to ensure it stays on top */
+    top: 0;
+    left: 0;
 }
 
 .navbar .logo {
@@ -197,7 +200,6 @@ body {
 }
 
 /* --- Profile Page Styles --- */
-
 .profile-container {
     background: #fff;
     padding: 2.5rem;
@@ -297,63 +299,16 @@ body {
     max-width: 1200px;
     margin: 2rem auto;
     padding: 2rem;
-    padding-top: 100px; /* Offset for navbar */
+    padding-top: 100px; /* Offset for fixed navbar */
 }
 
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-}
-
-.dashboard-section {
-    background: #fff;
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-}
-
-.dashboard-section h2 {
-    color: var(--primary-red);
-    border-bottom: 2px solid #f4f4f4;
-    padding-bottom: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
-/* Styles for tables */
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
-}
-.data-table th, .data-table td {
-    border: 1px solid #ddd;
-    padding: 0.75rem;
-    text-align: left;
-    font-size: 0.9rem;
-}
-.data-table th {
-    background-color: #f9f9f9;
-    color: var(--dark-blue);
-}
-
-.table-wrapper {
-    max-height: 400px;
-    overflow-y: auto;
-}
-
-/* Responsive */
-@media (max-width: 992px) {
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-}
-/* --- Admin Dashboard Styles --- */
-.dashboard-container {
-    max-width: 1200px;
-    margin: 2rem auto;
-    padding: 2rem;
-    padding-top: 100px; /* Offset for navbar */
+/* Subtitle for dashboard */
+.dashboard-subtitle {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #555;
+    margin-top: -1.5rem;
+    margin-bottom: 2.5rem;
 }
 
 .dashboard-menu {
@@ -370,17 +325,46 @@ body {
     padding: 2.5rem;
     text-align: center;
     background-color: #fff;
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
     text-decoration: none;
     color: var(--dark-blue);
     transition: all 0.3s ease;
+    border-top: 4px solid transparent;
+    padding-top: 2rem;
 }
 
 .menu-button:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(44, 62, 80, 0.15);
-    color: var(--primary-red);
+}
+
+.menu-button .icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 1.5rem auto;
+    background-color: #f4f7f6;
+    transition: all 0.3s ease;
+}
+
+.menu-button .svg-icon {
+    width: 28px;
+    height: 28px;
+    stroke-width: 2;
+    color: var(--dark-blue);
+    transition: all 0.3s ease;
+}
+
+.menu-button:hover .icon-wrapper {
+    background-color: var(--primary-red);
+}
+
+.menu-button:hover .svg-icon {
+    color: #fff;
 }
 
 .menu-button h2 {
@@ -393,6 +377,25 @@ body {
     color: #555;
 }
 
+/* Color classes for buttons */
+.menu-button-red { border-top-color: #dc2626; }
+.menu-button-blue { border-top-color: #3b82f6; }
+.menu-button-green { border-top-color: #10b981; }
+.menu-button-purple { border-top-color: #8b5cf6; }
+
+.menu-button-red:hover { border-top-color: #dc2626; }
+.menu-button-red:hover .icon-wrapper { background-color: #dc2626; }
+
+.menu-button-blue:hover { border-top-color: #3b82f6; }
+.menu-button-blue:hover .icon-wrapper { background-color: #3b82f6; }
+
+.menu-button-green:hover { border-top-color: #10b981; }
+.menu-button-green:hover .icon-wrapper { background-color: #10b981; }
+
+.menu-button-purple:hover { border-top-color: #8b5cf6; }
+.menu-button-purple:hover .icon-wrapper { background-color: #8b5cf6; }
+
+
 /* --- Admin Content Page Styles --- */
 .admin-content-container {
     max-width: 1000px;
@@ -402,6 +405,7 @@ body {
     padding: 2rem;
     border-radius: 10px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    margin-top: 120px;
 }
 
 .admin-content-container h1 {
@@ -432,4 +436,3 @@ body {
     max-height: 400px;
     overflow-y: auto;
 }
-
